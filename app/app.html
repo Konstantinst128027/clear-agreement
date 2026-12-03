@@ -1,0 +1,526 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Анализ материалов</title>
+
+    <!-- Библиотеки для обработки Markdown и очистки HTML -->
+    <script src="https://cdn.jsdelivr.net/npm/marked@15.0.7/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        /* Основные настройки страницы */
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 40px 20px;
+            font-family: Arial, sans-serif;
+            background: #f3f5fa;
+            color: #202b3c;
+        }
+
+        /* Основной контейнер */
+        .container {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 35px;
+            background: white;
+            border-radius: 18px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+        }
+
+        h1 {
+            margin-top: 0;
+            margin-bottom: 12px;
+            font-size: 28px;
+        }
+
+        .description {
+            color: #788397;
+            line-height: 1.5;
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        /* Поле ввода текста */
+        textarea {
+            display: block;
+            width: 100%;
+            min-height: 120px;
+            max-height: 400px;
+            padding: 16px;
+            border: 1px solid #dce1ea;
+            border-radius: 12px;
+            font-size: 15px;
+            line-height: 1.6;
+            font-family: inherit;
+            resize: none;
+            overflow-y: auto;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        textarea:focus {
+            border-color: #3975e8;
+        }
+
+        /* Загрузка файлов */
+        .upload-area {
+            margin-top: 25px;
+            padding: 25px;
+            border: 2px dashed #dce1ea;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .upload-area p {
+            margin-top: 0;
+            color: #788397;
+        }
+
+        input[type="file"] {
+            max-width: 100%;
+            margin-top: 10px;
+        }
+
+        .file-name {
+            margin-top: 12px;
+            color: #3975e8;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        /* Кнопка отправки */
+        button {
+            width: 100%;
+            margin-top: 25px;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: #3975e8;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background: #285fc8;
+        }
+
+        button:disabled {
+            background: #9aafd5;
+            cursor: not-allowed;
+        }
+
+        /* Статус обработки */
+        .status {
+            display: none;
+            margin-top: 25px;
+            padding: 18px;
+            background: #f3f6fc;
+            border-radius: 12px;
+            color: #3975e8;
+            font-size: 15px;
+            text-align: center;
+        }
+
+        /* Блок результата */
+        .result {
+            display: none;
+            margin-top: 25px;
+            padding: 22px;
+            border: 1px solid #e1e6ef;
+            border-radius: 12px;
+        }
+
+        .result h2 {
+            margin-top: 0;
+            font-size: 20px;
+        }
+
+        /* Оформление Markdown */
+        .result-text {
+            line-height: 1.7;
+            overflow-wrap: anywhere;
+            color: #303b4d;
+        }
+
+        .result-text h1,
+        .result-text h2,
+        .result-text h3 {
+            color: #202b3c;
+            margin-top: 25px;
+            margin-bottom: 12px;
+        }
+
+        .result-text h1 {
+            font-size: 24px;
+        }
+
+        .result-text h2 {
+            font-size: 21px;
+        }
+
+        .result-text h3 {
+            font-size: 18px;
+        }
+
+        .result-text p {
+            margin: 12px 0;
+        }
+
+        .result-text strong {
+            color: #202b3c;
+        }
+
+        .result-text ul,
+        .result-text ol {
+            padding-left: 25px;
+        }
+
+        .result-text li {
+            margin-bottom: 8px;
+        }
+
+        .result-text blockquote {
+            margin: 18px 0;
+            padding: 12px 18px;
+            border-left: 4px solid #3975e8;
+            background: #f3f6fc;
+            color: #526078;
+        }
+
+        .result-text hr {
+            border: none;
+            border-top: 1px solid #e1e6ef;
+            margin: 22px 0;
+        }
+
+        /* Таблицы Markdown */
+        .result-text table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 18px 0;
+            display: block;
+            overflow-x: auto;
+        }
+
+        .result-text th,
+        .result-text td {
+            padding: 10px 12px;
+            border: 1px solid #dce1ea;
+            text-align: left;
+        }
+
+        .result-text th {
+            background: #f3f6fc;
+        }
+
+        /* Блоки кода */
+        .result-text pre {
+            padding: 15px;
+            background: #f3f5fa;
+            border-radius: 8px;
+            overflow-x: auto;
+        }
+
+        .result-text code {
+            font-family: Consolas, monospace;
+            background: #f3f5fa;
+            padding: 2px 5px;
+            border-radius: 4px;
+        }
+
+        .result-text pre code {
+            padding: 0;
+        }
+
+        /* Ссылки */
+        .result-text a {
+            color: #3975e8;
+            overflow-wrap: anywhere;
+        }
+
+        /* Ошибки */
+        .error {
+            display: none;
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            background: #fff0f0;
+            color: #c0392b;
+        }
+
+        /* Адаптация для телефона */
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .container {
+                margin: 15px auto;
+                padding: 22px;
+            }
+
+            h1 {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Анализ договора аренды</h1>
+
+    <p class="description">
+        Загрузите документ, фотографию или введите текст
+        для проведения анализа и определения рисков.
+    </p>
+
+    <!-- Форма отправки материала -->
+    <form id="uploadForm" action="/upload" method="POST"
+          enctype="multipart/form-data">
+
+        <label for="text">Введите текст</label>
+
+        <textarea
+            id="text"
+            name="text"
+            placeholder="Введите или вставьте ваш текст..."
+        ></textarea>
+
+        <div class="upload-area">
+
+            <p>Загрузите PDF-файл или фотографию</p>
+
+            <input
+                type="file"
+                id="file"
+                name="file"
+                accept=".pdf,image/*"
+            >
+
+            <div class="file-name" id="fileName"></div>
+
+        </div>
+
+        <button type="submit" id="submitButton">
+            Отправить на анализ
+        </button>
+
+    </form>
+
+    <!-- Статус обработки -->
+    <div class="status" id="status">
+        Подготавливаем материал...
+    </div>
+
+    <!-- Ошибки -->
+    <div class="error" id="error"></div>
+
+    <!-- Результат анализа -->
+    <div class="result" id="result">
+
+        <h2>Результат анализа</h2>
+
+        <div class="result-text" id="resultText"></div>
+
+    </div>
+
+</div>
+
+<script>
+
+    // Получаем элементы страницы
+    const textarea = document.getElementById("text");
+    const fileInput = document.getElementById("file");
+    const fileName = document.getElementById("fileName");
+
+    const form = document.getElementById("uploadForm");
+    const button = document.getElementById("submitButton");
+
+    const status = document.getElementById("status");
+    const error = document.getElementById("error");
+
+    const result = document.getElementById("result");
+    const resultText = document.getElementById("resultText");
+
+
+    // Автоматическое увеличение поля текста
+    textarea.addEventListener("input", function () {
+
+        this.style.height = "auto";
+
+        this.style.height =
+            Math.min(this.scrollHeight, 400) + "px";
+
+    });
+
+
+    // Отображение выбранного файла
+    fileInput.addEventListener("change", function () {
+
+        if (this.files.length > 0) {
+
+            fileName.textContent =
+                "Выбран файл: " + this.files[0].name;
+
+        } else {
+
+            fileName.textContent = "";
+
+        }
+
+    });
+
+
+    // Отправка материала
+    form.addEventListener("submit", async function (event) {
+
+        event.preventDefault();
+
+        if (!textarea.value.trim() && fileInput.files.length === 0) {
+
+            error.textContent =
+                "Введите текст или выберите файл.";
+
+            error.style.display = "block";
+
+            return;
+
+        }
+
+        error.style.display = "none";
+        result.style.display = "none";
+
+        button.disabled = true;
+        button.textContent = "Обрабатываем...";
+
+        status.style.display = "block";
+        status.textContent = "Отправляем материал...";
+
+
+        // Этапы обработки
+        const stages = [
+            "Читаем файл...",
+            "Анализируем содержание...",
+            "Определяем риски...",
+            "Формируем результат..."
+        ];
+
+        let stageIndex = 0;
+
+        const stageTimer = setInterval(() => {
+
+            if (stageIndex < stages.length) {
+
+                status.textContent = stages[stageIndex];
+
+                stageIndex++;
+
+            }
+
+        }, 2500);
+
+
+        try {
+
+            // Создаём данные для отправки
+            const formData = new FormData(form);
+
+            // Отправляем запрос серверу
+            const response = await fetch("/upload", {
+                method: "POST",
+                body: formData
+            });
+
+            // Получаем ответ
+            const rawBody = await response.text();
+
+            let data = null;
+
+            try {
+
+                data = rawBody ? JSON.parse(rawBody) : null;
+
+            } catch {
+
+                data = null;
+
+            }
+
+
+            // Проверяем ошибки сервера
+            if (!response.ok) {
+
+                throw new Error(
+                    (data && data.detail) ||
+                    `Ошибка обработки материала (код ${response.status}).`
+                );
+
+            }
+
+
+            // Показываем успешное завершение
+            status.textContent = "Анализ завершён.";
+
+
+            // Получаем текст результата
+            const markdownText = data ? data.response : rawBody;
+
+
+            // Преобразуем Markdown в HTML и очищаем его
+            const html = marked.parse(markdownText);
+
+            const safeHtml = DOMPurify.sanitize(html);
+
+            // Выводим безопасный HTML на страницу
+            resultText.innerHTML = safeHtml;
+
+            result.style.display = "block";
+
+
+        } catch (err) {
+
+            error.textContent =
+                err.message || "Не удалось выполнить обработку.";
+
+            error.style.display = "block";
+
+            status.style.display = "none";
+
+
+        } finally {
+
+            clearInterval(stageTimer);
+
+            button.disabled = false;
+
+            button.textContent = "Отправить на анализ";
+
+        }
+
+    });
+
+</script>
+
+</body>
+</html>

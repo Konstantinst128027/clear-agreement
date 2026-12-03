@@ -1,0 +1,30 @@
+# Веб-фреймворк
+fastapi
+uvicorn[standard]
+
+# Работа с БД
+sqlalchemy[asyncio]
+aiosqlite
+
+# Загрузка файлов
+python-multipart
+
+# OCR для PDF и изображений
+easyocr
+pymupdf
+pdfplumber
+Pillow
+numpy
+
+# GigaChat API
+gigachat
+
+# Векторный поиск
+qdrant-client
+
+# Эмбеддинги и модели
+sentence-transformers
+transformers
+
+# PyTorch
+torch
