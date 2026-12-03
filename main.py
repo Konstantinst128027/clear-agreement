@@ -19,7 +19,9 @@ from initial_analyzer import analyze_text, initialize_analyzer
 engine = create_async_engine(DATABASE_URL, echo=False) # echo=False - отключает вывод сгенерированных SQL-запросов в консоль
 AsyncSessionLocal = async_sessionmaker(engine, expire_on_commit=False) #  expire_on_commit=False - гарантирует, что даже после выхода из сессии прочитанные поля останутся доступными без лишних запросов.
 
+
 # Загружаем модели, БД и OCR при запуске сервера
+# это функция - жизненный цикл приложения Fastapi
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     initialize_analyzer()
